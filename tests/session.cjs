@@ -11,7 +11,7 @@ for(const [w,h] of [[390,844],[844,390],[1440,900]]){
  const get=code=>vm.runInContext(code,sandbox)
  get('let seed=101;Math.random=()=>((seed=seed*16807%2147483647)/2147483647)');get(src);const advance=n=>{for(let i=0;i<n;i++)raf(time+=85)}
  advance(2);id('gear').click();advance(1);assert.equal(get('mode'),'gear')
- id('home').click();id('book').click();advance(1);id('go').click();advance(18)
+ id('home').click();id('book').click();advance(1);assert.equal(get('cards.length'),12);id('go').click();advance(18)
  id('scene').onpointerdown({preventDefault:noop});advance(13);sandbox.onpointerup()
  assert(get('flips')>=1)
  id('pause').click();let pos=get('X');advance(4);assert.equal(pos,get('X'))

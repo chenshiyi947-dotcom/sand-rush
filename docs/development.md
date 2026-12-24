@@ -9,7 +9,7 @@
 | `src/page.html`、`src/style.css` | 页面模板、游戏菜单与响应式样式 |
 | `assets/trophy.svg` | 最高纪录旁的图标，构建时内嵌 |
 | `src/runtime.js` | 画布、声音、配色、绘图工具与浏览器存档 |
-| `src/models.js` | 旅人、六种坐骑的造型与动画 |
+| `src/models.js` | 旅人、十二种坐骑的造型与动画 |
 | `src/landscape.js` | 地形绘制、远景、视差与菜单场景 |
 | `src/physics.js` | 世界坐标、跳跃、追击、碰撞、金币及计分 |
 | `src/render.js` | 画面合成、风墙特效和状态栏 |

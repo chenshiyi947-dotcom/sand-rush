@@ -143,7 +143,9 @@ function girl(board=true,tuck=0,active=false){
  surface('M-14 -55Q3 -42 18 -53L15 -41Q0 -33 -18 -46Z',boards[chosen][2],'linen')
  lens(8,-45,.84,0,brass);end()
 }
-const mounts=[['沙漠角蜥','贴地加速'],['商队驼','抵挡撞击'],['金翼秃鹫','连点振翅'],['帝王蝎','弹射高跳'],['星骸沙虫','按住潜沙'],['星纹飞毯','按住升空']]
+const mounts=[['沙漠角蜥','贴地加速'],['商队驼','抵挡撞击'],['金翼秃鹫','连点振翅'],['帝王蝎','弹射高跳'],['星骸沙虫','按住潜沙'],['星纹飞毯','按住升空'],
+ ['赤焰沙狐','落地冲刺'],['月影跳鼠','空中再跳'],['岩甲巨龟','抵挡两次'],
+ ['流光猎豹','贴地蓄速'],['翡翠灵蛇','远距吸金'],['黄金圣甲虫','按住滑翔']]
 function createLizardModel(){return {tail:Array.from({length:14},()=>[0,0]),stride:0}}
 function updateLizardAnim(m,s){
  m.stride=s*17
@@ -328,7 +330,117 @@ function drawCarpet(m){
 const models=[createLizardModel(),createCamelModel(),createVultureModel(),createScorpionModel(),createWormModel(),createCarpetModel()]
 const animateMount=[updateLizardAnim,updateCamelAnim,updateVultureAnim,updateScorpionAnim,updateWormAnim,updateCarpetAnim]
 const renderMount=[drawLizard,drawCamel,drawVulture,drawScorpion,drawWorm,drawCarpet]
+// 共享步态和鞍饰。图鉴、野外伙伴与骑乘状态使用同一套模型。
+function gemEye(x,y){
+ oval(x,y,4,brass,ink,1);oval(x+.5,y,2.8,ink);oval(x+1,y-1,1.3,'white')
+}
+function saddle(y){
+ at(-6,y)
+ surface('M-17 0Q-18 10 -12 16L1 21L15 14L17 0Z',grad(0,20,'#602639',wine,'#cf673f'),'linen',1.5)
+ line('M-14 10L1 17L13 10',brass,2)
+ line('M-15 4H15M-14 7L-8 12L-5 7M6 7L9 12L14 7',brass,1)
+ for(let j=-2;j<=2;j++)oval(j*5,16-Math.abs(j)*2,1.2,ivory)
+ lens(0,9,.85,-.6);end()
+}
+function desertCat(i,a,ridden){
+ const mouse=i===7,cat=i===9
+ const fur=mouse?'#e8b276':cat?'#f6b337':'#ed652f',dark=mouse?'#896298':cat?ink:'#963230'
+ const stride=ridden&&h>0?.8:sin(a),lift=mouse?5*Math.abs(stride):2*cos(a*2)
+ at(0,-lift)
+ at(-29,-29,1,.23*sin(a*.5))
+ if(mouse||cat){
+  const tail='M0 0C-44 9 -37 -38 -65 -24'
+  line(tail,ink,cat?10:5);line(tail,fur,cat?6:2)
+  oval(-65,-24,5,dark)
+ }else{
+  surface('M4 4Q-38 23 -66 -26Q-47 -18 -36 -22Q-11 -26 4 4',grad(-22,8,'#ffb955',fur,dark),'fur')
+  path('M-65 -25L-38 -21L-45 -15L-33 -14L-47 -5Z','#ffdc86',null)
+ }
+ end()
+ for(let j=0;j<4;j++){
+  const side=j%2?1:-1,k=side*stride*(j<2?1:-1)
+  at(side*23,-22,1,k*(cat?.94:.65))
+  path('M-8 -4Q-9 6 -3 11L-5 21Q1 25 11 21L5 16L7 -3',j<2?dark:fur,ink,2.2)
+  end()
+ }
+ at(0,-28);c.scale(1+(cat?.11:.03)*cos(2*a),1)
+ oval(0,0,39,grad(-16,16,'#ffe092',fur,dark),ink,1.8,17);oval(0,0,39,mats.fur,null,0,17);oval(6,7,28,ivory,null,0,8)
+ if(cat)for(let j=0;j<13;j++)oval(-30+j*5,-6+8*sin(j*4),2.4,ink)
+ end()
+ at(38,-45,1,.07*sin(a))
+ for(let x of [-10,9]){
+  at(x,-10,1,x*.038)
+  if(cat){oval(0,0,8,fur,ink);oval(0,0,4,dark)}
+  else{
+   path(mouse?'M-7 3C-26 -36 8 -42 7 3Z':'M-10 2L-9 -24Q1 -22 8 1Z',fur)
+   path('M-5 0L-6 -16L3 0Z',dark,null)
+  }
+  end()
+ }
+ oval(0,0,21,grad(-16,17,'#ffdd93',fur,dark),ink,1.8,17);oval(0,0,21,mats.fur,null,0,17)
+ path('M-16 4Q-9 21 11 15L27 4L12 2Q1 12 -16 4',ivory,ink,1.8)
+ oval(24,3,4,ink);gemEye(8,-3)
+ if(cat){line('M7 0L12 9',ink,2);oval(-6,-6,2,ink);oval(-12,-1,2,ink)}
+ if(mouse){oval(-2,4,4,'#dc8062');line('M12 6L32 1M11 7L31 9M12 8L28 14',ink,1)}
+ else if(!cat)path('M-18 -4L-7 3L-13 4L-2 10L-18 9L-26 3L-19 4Z',ivory,null)
+ line('M2 -10Q8 -13 13 -9',dark,1.7)
+ end();saddle(-44);end()
+}
+function drawTortoise(a,ridden){
+ for(let j=0;j<4;j++){
+  at((j%2?28:-28)+6*sin(a+j*2),-14)
+  oval(0,0,10,'#92634c',ink,2,13);end()
+ }
+ at(44,-20,1,.1*sin(a))
+ oval(2,-3,17,'#bf9252',ink,3,13);gemEye(10,-6);line('M7 3L17 1',ink,2);end()
+ surface('M-49 -14Q-40 -58 -4 -55Q35 -57 45 -14Z',grad(-55,-15,'#ffdb94','#805441','#483244'),'sand')
+ for(let x of [-26,0,26]){
+  at(x,-32+(x?5:-5),x?.84:1)
+  path('M-15 0L-8 -13H8L15 0L7 12H-8Z',grad(-13,12,'#bf8250','#654044'),'#efbb64',1.5)
+  line('M-11 0L-5 -9H5L10 0L5 8H-5Z',brass,1);sunmark(0,0,6,6,brass);end()
+ }
+ path('M-50 -17Q0 -10 46 -17L42 -9Q0 -3 -49 -10Z',brass)
+ if(ridden&&shellHits===1)line('M19 -49L14 -34L23 -30L13 -14',ink,4)
+ saddle(-53)
+}
+function drawCobra(a,ridden){
+ for(let j=18;j>=0;j--){
+  let radius=14-j*.58
+  oval(32-j*6,-16+sin(a-j*.63)*6,radius,j%4?grad(-28,-6,'#a2ecc9','#29867c','#192e48'):metal(-28,-6),ink,1.2)
+ }
+ surface('M24 -12Q43 -24 23 -44Q10 -68 43 -67Q68 -65 56 -43L45 -16Z',armor(-70,-5),'scale')
+ path('M38 -15Q55 -38 37 -55L53 -51L43 -16Z',ivory,null)
+ oval(48,-58,21,'#28756c',ink,3,12);gemEye(55,-60)
+ path('M29 -63L33 -78L43 -70L50 -80L55 -67Z',brass)
+ sunmark(40,-69,5,4,ivory);saddle(-32)
+ if(ridden)for(let j=0;j<4;j++)sunmark(62*cos(a+j*1.6),-34+32*sin(a+j*1.6),3,4,'#ffdf65')
+}
+function drawScarab(a,ridden){
+ for(let j=0;j<6;j++){
+  at((j%3-1)*26,-19,1,.42*sin(a+j*3))
+  line('M0 0L-12 6L-6 17L-13 18',ink,4);end()
+ }
+ oval(40,-28,19,'#245670',ink,3,14);gemEye(49,-30)
+ line('M43 -39Q44 -56 57 -52M49 -38Q60 -48 65 -44',ink,3)
+ oval(0,-29,43,metal(-52,-6),ink,2,23)
+ path('M-41 -30Q-20 -65 25 -43L30 -22L-9 -12Z',grad(-49,-14,'#7de0d5','#21658a','#332850'),'#ffc862',2)
+ line('M-35 -28L-8 -20L25 -29M-29 -35L-9 -27L21 -36',brass,2)
+ saddle(-49)
+ if(!ridden||h>0){
+  at(10,-27,1,.4+.35*sin(a*2))
+  path('M0 0Q-39 -44 -91 -13Q-76 11 0 0','#ffecadbb',brass,2)
+  line('M-88 -13L-3 -1M-50 -22L-36 -6M-68 -18L-55 -9L-67 -3M-39 -19L-24 -5L-42 1',brass,1);end()
+ }
+ sunmark(14,-25,8,6,'#ffdd75')
+}
 function beast(i,ridden=false,slope=0){
+ if(i>=6){
+  let phase=t*(i===8?9:i===10?6:17)+i
+  if(i===8)return drawTortoise(phase,ridden)
+  if(i===10)return drawCobra(phase,ridden)
+  if(i===11)return drawScarab(phase,ridden)
+  return desertCat(i,phase,ridden)
+ }
  let m=models[i]
  animateMount[i](m,t+i*1.73,slope)
  renderMount[i](m,ridden)

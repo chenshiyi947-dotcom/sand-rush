@@ -17,7 +17,7 @@ svg{width:24px;height:24px;fill:currentColor}
 article{background:#fff2cd;color:#572c28;border:5px solid #74382b;border-radius:28px;width:min(94%,615px);text-align:center;padding:14px;max-height:96dvh;overflow:auto;touch-action:pan-y}
 article *{touch-action:pan-y}
 h2,p{margin:8px auto}p{font-size:16px;line-height:1.6}
-#grid{display:grid;grid-template-columns:repeat(3,1fr);gap:7px;margin:12px 0}
+#grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px;margin:12px 0}
 #grid div{background:#ffdf97;border-radius:15px;font-size:15px;padding:4px}
 #grid canvas{width:100%;height:clamp(45px,12vh,102px);object-fit:contain}
 small{display:block;font-size:13px}
@@ -249,7 +249,9 @@ function girl(board=true,tuck=0,active=false){
  surface('M-14 -55Q3 -42 18 -53L15 -41Q0 -33 -18 -46Z',boards[chosen][2],'linen')
  lens(8,-45,.84,0,brass);end()
 }
-const mounts=[['沙漠角蜥','贴地加速'],['商队驼','抵挡撞击'],['金翼秃鹫','连点振翅'],['帝王蝎','弹射高跳'],['星骸沙虫','按住潜沙'],['星纹飞毯','按住升空']]
+const mounts=[['沙漠角蜥','贴地加速'],['商队驼','抵挡撞击'],['金翼秃鹫','连点振翅'],['帝王蝎','弹射高跳'],['星骸沙虫','按住潜沙'],['星纹飞毯','按住升空'],
+ ['赤焰沙狐','落地冲刺'],['月影跳鼠','空中再跳'],['岩甲巨龟','抵挡两次'],
+ ['流光猎豹','贴地蓄速'],['翡翠灵蛇','远距吸金'],['黄金圣甲虫','按住滑翔']]
 function createLizardModel(){return {tail:Array.from({length:14},()=>[0,0]),stride:0}}
 function updateLizardAnim(m,s){
  m.stride=s*17
@@ -434,7 +436,117 @@ function drawCarpet(m){
 const models=[createLizardModel(),createCamelModel(),createVultureModel(),createScorpionModel(),createWormModel(),createCarpetModel()]
 const animateMount=[updateLizardAnim,updateCamelAnim,updateVultureAnim,updateScorpionAnim,updateWormAnim,updateCarpetAnim]
 const renderMount=[drawLizard,drawCamel,drawVulture,drawScorpion,drawWorm,drawCarpet]
+// 共享步态和鞍饰。图鉴、野外伙伴与骑乘状态使用同一套模型。
+function gemEye(x,y){
+ oval(x,y,4,brass,ink,1);oval(x+.5,y,2.8,ink);oval(x+1,y-1,1.3,'white')
+}
+function saddle(y){
+ at(-6,y)
+ surface('M-17 0Q-18 10 -12 16L1 21L15 14L17 0Z',grad(0,20,'#602639',wine,'#cf673f'),'linen',1.5)
+ line('M-14 10L1 17L13 10',brass,2)
+ line('M-15 4H15M-14 7L-8 12L-5 7M6 7L9 12L14 7',brass,1)
+ for(let j=-2;j<=2;j++)oval(j*5,16-Math.abs(j)*2,1.2,ivory)
+ lens(0,9,.85,-.6);end()
+}
+function desertCat(i,a,ridden){
+ const mouse=i===7,cat=i===9
+ const fur=mouse?'#e8b276':cat?'#f6b337':'#ed652f',dark=mouse?'#896298':cat?ink:'#963230'
+ const stride=ridden&&h>0?.8:sin(a),lift=mouse?5*Math.abs(stride):2*cos(a*2)
+ at(0,-lift)
+ at(-29,-29,1,.23*sin(a*.5))
+ if(mouse||cat){
+  const tail='M0 0C-44 9 -37 -38 -65 -24'
+  line(tail,ink,cat?10:5);line(tail,fur,cat?6:2)
+  oval(-65,-24,5,dark)
+ }else{
+  surface('M4 4Q-38 23 -66 -26Q-47 -18 -36 -22Q-11 -26 4 4',grad(-22,8,'#ffb955',fur,dark),'fur')
+  path('M-65 -25L-38 -21L-45 -15L-33 -14L-47 -5Z','#ffdc86',null)
+ }
+ end()
+ for(let j=0;j<4;j++){
+  const side=j%2?1:-1,k=side*stride*(j<2?1:-1)
+  at(side*23,-22,1,k*(cat?.94:.65))
+  path('M-8 -4Q-9 6 -3 11L-5 21Q1 25 11 21L5 16L7 -3',j<2?dark:fur,ink,2.2)
+  end()
+ }
+ at(0,-28);c.scale(1+(cat?.11:.03)*cos(2*a),1)
+ oval(0,0,39,grad(-16,16,'#ffe092',fur,dark),ink,1.8,17);oval(0,0,39,mats.fur,null,0,17);oval(6,7,28,ivory,null,0,8)
+ if(cat)for(let j=0;j<13;j++)oval(-30+j*5,-6+8*sin(j*4),2.4,ink)
+ end()
+ at(38,-45,1,.07*sin(a))
+ for(let x of [-10,9]){
+  at(x,-10,1,x*.038)
+  if(cat){oval(0,0,8,fur,ink);oval(0,0,4,dark)}
+  else{
+   path(mouse?'M-7 3C-26 -36 8 -42 7 3Z':'M-10 2L-9 -24Q1 -22 8 1Z',fur)
+   path('M-5 0L-6 -16L3 0Z',dark,null)
+  }
+  end()
+ }
+ oval(0,0,21,grad(-16,17,'#ffdd93',fur,dark),ink,1.8,17);oval(0,0,21,mats.fur,null,0,17)
+ path('M-16 4Q-9 21 11 15L27 4L12 2Q1 12 -16 4',ivory,ink,1.8)
+ oval(24,3,4,ink);gemEye(8,-3)
+ if(cat){line('M7 0L12 9',ink,2);oval(-6,-6,2,ink);oval(-12,-1,2,ink)}
+ if(mouse){oval(-2,4,4,'#dc8062');line('M12 6L32 1M11 7L31 9M12 8L28 14',ink,1)}
+ else if(!cat)path('M-18 -4L-7 3L-13 4L-2 10L-18 9L-26 3L-19 4Z',ivory,null)
+ line('M2 -10Q8 -13 13 -9',dark,1.7)
+ end();saddle(-44);end()
+}
+function drawTortoise(a,ridden){
+ for(let j=0;j<4;j++){
+  at((j%2?28:-28)+6*sin(a+j*2),-14)
+  oval(0,0,10,'#92634c',ink,2,13);end()
+ }
+ at(44,-20,1,.1*sin(a))
+ oval(2,-3,17,'#bf9252',ink,3,13);gemEye(10,-6);line('M7 3L17 1',ink,2);end()
+ surface('M-49 -14Q-40 -58 -4 -55Q35 -57 45 -14Z',grad(-55,-15,'#ffdb94','#805441','#483244'),'sand')
+ for(let x of [-26,0,26]){
+  at(x,-32+(x?5:-5),x?.84:1)
+  path('M-15 0L-8 -13H8L15 0L7 12H-8Z',grad(-13,12,'#bf8250','#654044'),'#efbb64',1.5)
+  line('M-11 0L-5 -9H5L10 0L5 8H-5Z',brass,1);sunmark(0,0,6,6,brass);end()
+ }
+ path('M-50 -17Q0 -10 46 -17L42 -9Q0 -3 -49 -10Z',brass)
+ if(ridden&&shellHits===1)line('M19 -49L14 -34L23 -30L13 -14',ink,4)
+ saddle(-53)
+}
+function drawCobra(a,ridden){
+ for(let j=18;j>=0;j--){
+  let radius=14-j*.58
+  oval(32-j*6,-16+sin(a-j*.63)*6,radius,j%4?grad(-28,-6,'#a2ecc9','#29867c','#192e48'):metal(-28,-6),ink,1.2)
+ }
+ surface('M24 -12Q43 -24 23 -44Q10 -68 43 -67Q68 -65 56 -43L45 -16Z',armor(-70,-5),'scale')
+ path('M38 -15Q55 -38 37 -55L53 -51L43 -16Z',ivory,null)
+ oval(48,-58,21,'#28756c',ink,3,12);gemEye(55,-60)
+ path('M29 -63L33 -78L43 -70L50 -80L55 -67Z',brass)
+ sunmark(40,-69,5,4,ivory);saddle(-32)
+ if(ridden)for(let j=0;j<4;j++)sunmark(62*cos(a+j*1.6),-34+32*sin(a+j*1.6),3,4,'#ffdf65')
+}
+function drawScarab(a,ridden){
+ for(let j=0;j<6;j++){
+  at((j%3-1)*26,-19,1,.42*sin(a+j*3))
+  line('M0 0L-12 6L-6 17L-13 18',ink,4);end()
+ }
+ oval(40,-28,19,'#245670',ink,3,14);gemEye(49,-30)
+ line('M43 -39Q44 -56 57 -52M49 -38Q60 -48 65 -44',ink,3)
+ oval(0,-29,43,metal(-52,-6),ink,2,23)
+ path('M-41 -30Q-20 -65 25 -43L30 -22L-9 -12Z',grad(-49,-14,'#7de0d5','#21658a','#332850'),'#ffc862',2)
+ line('M-35 -28L-8 -20L25 -29M-29 -35L-9 -27L21 -36',brass,2)
+ saddle(-49)
+ if(!ridden||h>0){
+  at(10,-27,1,.4+.35*sin(a*2))
+  path('M0 0Q-39 -44 -91 -13Q-76 11 0 0','#ffecadbb',brass,2)
+  line('M-88 -13L-3 -1M-50 -22L-36 -6M-68 -18L-55 -9L-67 -3M-39 -19L-24 -5L-42 1',brass,1);end()
+ }
+ sunmark(14,-25,8,6,'#ffdd75')
+}
 function beast(i,ridden=false,slope=0){
+ if(i>=6){
+  let phase=t*(i===8?9:i===10?6:17)+i
+  if(i===8)return drawTortoise(phase,ridden)
+  if(i===10)return drawCobra(phase,ridden)
+  if(i===11)return drawScarab(phase,ridden)
+  return desertCat(i,phase,ridden)
+ }
  let m=models[i]
  animateMount[i](m,t+i*1.73,slope)
  renderMount[i](m,ridden)
@@ -579,11 +691,34 @@ function hud(){
  $('pause').hidden=$('status').hidden=mode!=='run'
  $('best').textContent='最远 '+best+' m'
 }
+const FOX=6,MOUSE=7,TURTLE=8,CHEETAH=9,SNAKE=10,BEETLE=11
+const duration=i=>i===5?3.6:i===TURTLE?3.5:i===SNAKE?3:i>=FOX?3.2:2.96
+let deck,lastMount,shellHits,doubleJump,glide,sprint,foxDash,foxReady,hint
+function setRide(i){
+ ride=i;timeLeft=i<0?0:duration(i)
+ shellHits=i===TURTLE?2:1
+ doubleJump=i===MOUSE;glide=i===BEETLE?1.2:0
+ sprint=foxDash=foxReady=0
+}
+function drawMount(){
+ if(!deck.length){
+  deck=Array.from({length:mounts.length},(_,i)=>i)
+  if(lastMount<0)deck.shift()
+  for(let i=deck.length-1;i>0;i--){
+   let j=Math.floor(Math.random()*(i+1))
+   ;[deck[i],deck[j]]=[deck[j],deck[i]]
+  }
+  if(lastMount<0)return lastMount=0
+  if(deck.at(-1)===lastMount)deck.push(deck.shift())
+ }
+ return lastMount=deck.pop()
+}
 function start(){
+ deck=[];lastMount=-1;hint=true;setRide(-1)
  gear=peakGear=1;shield=rushes=bonus=groups=notes=dive=fire=afterglow=slopeTime=rushTime=0;coinTime=-4;fx=[]
  X=h=v=rot=idx=hits=coins=flips=inv=ttl=stun=used=air=boost=burst=spinAge=queued=gameTime=chain=0
  stormX=-715;stormV=505;buried=tilt=landPulse=spinRate=pan=peak=shake=night=windTimer=0;zoom=1;goal=5000;recordRun=false
- held=false;gap=715;ride=-1;speed=560;next=1120;objects=[];opening=1.05;mode='run';$('panel').hidden=true;hud();tone(250)
+ held=false;gap=715;speed=560;next=1120;objects=[];opening=1.05;mode='run';$('panel').hidden=true;hud();tone(250)
 }
 function tell(s){msg=s;ttl=1.28}
 // 速度档位与收集判定均使用世界坐标。可独立配置磁力范围。
@@ -617,10 +752,10 @@ function pickup(o){
  }}
 function spawn(){
  while(next<X+max(3400,(W/scale()+260)/.42)){
- const m=idx<6?idx:Math.floor(Math.random()*6)
- const ratio=[.55,.43,.58,.48,.5,.56][m]
+ const m=drawMount()
+ const ratio=[.55,.43,.58,.48,.5,.56,.54,.49,.41,.58,.46,.52][m]
  objects.push({x:next*(1-ratio)+X*ratio,m,ratio,pace:0})
- let kind=m===2||m===5?'sky':m===0||m===4?'low':'arc'
+ let kind=[2,5,BEETLE].includes(m)?'sky':[0,4,TURTLE,CHEETAH].includes(m)?'low':'arc'
  if(idx>=6&&m===1)kind=idx%2?'arc':'low'
  if(kind==='low')mint(next+130,kind,7,465)
  else if(kind==='arc')mint(next+460,kind,9,802)
@@ -629,7 +764,7 @@ function spawn(){
  if(idx>=5)objects.push({x:next+1870,rock:true})
  next+=idx++<5?2230:2630+Math.random()*610
  }
- objects=objects.filter(o=>(o.x>X-400||o.waiting)&&!o.done)
+ objects=objects.filter(o=>o.x>X-400&&!o.done)
 }
 function descent(dt,slope){
  let steep=h===0&&slope>.212&&stun<=0
@@ -653,7 +788,8 @@ function contact(o){
  bonus+=reward;sprayFX('rock',o.x,21,24,'+'+reward);burst=.36;tone(190)
  }else if(ride>=0){
  let prev=ride
- ride=-1;timeLeft=0;inv=.77;burst=.34
+ if(--shellHits>0){inv=.77;tell('岩甲巨龟 · 还可抵挡一次');return}
+ setRide(-1);inv=.77;burst=.34
  sprayFX('rock',o.x,26,prev===3?32:14)
  tell(mounts[prev][0]+' · 挡下撞击');tone(206)
  }else{hits++;crash(true)}
@@ -662,6 +798,7 @@ const incline=x=>Math.atan((ground(x+3)-ground(x-3))/6)
 const tau=2*Math.PI
 let stormX,stormV,buried,tilt,landPulse,spinRate,zoom,pan,goal,peak,shake,night,windTimer,recordRun
 function jump(){
+ doubleJump=ride===MOUSE;glide=ride===BEETLE?1.2:0;sprint=0
  v=(ride===3?1205:ride===2?715:924)-speed*Math.sin(incline(X))*.39
  tilt=incline(X)
  air=rot=spinAge=queued=spinRate=0;tone(320)
@@ -674,13 +811,15 @@ function press(){
  return}
  held=true
  if(ride===4||ride===5)return
- if(ride===2&&h>0){v=715;tilt=0;spinRate=0;air=0;tone(400)}
+ if(ride===MOUSE&&doubleJump&&h>0){
+  doubleJump=false;v=650;spinRate=air=0
+ }else if(ride===2&&h>0){v=715;tilt=0;spinRate=0;air=0;tone(400)}
  else if(h===0)jump()
  else if(v<0&&h<80)queued=.13
 }
 function release(){held=false}
 function crash(long){
- gear=max(1,gear-3);dive=fire=0;stun=long?(X<12500?.44:.69):.42;inv=1.06;ride=-1;chain=boost=rot=0;speed*=long?.4:.58
+ gear=max(1,gear-3);dive=fire=0;stun=long?(X<12500?.44:.69):.42;inv=1.06;setRide(-1);chain=boost=rot=0;speed*=long?.4:.58
  shake=.23;tell('连点起身！');tone(96,.23)
 }
 function flight(dt,delta){
@@ -688,7 +827,9 @@ function flight(dt,delta){
  if(ride===5){h=max(0,min(310,h+(held?405:-330)*dt));v=rot=0;tilt=0;return}
  if(h<0){sprayFX('wave',X,0,54);shake=.23;boost=.52;h=0;v=960;air=rot=spinAge=0;tone(270)}
  if(h===0&&v<=0){tilt=incline(X);return}
- const g=1820
+ const floating=ride===BEETLE&&v<0&&held&&glide>0
+ if(floating)glide=max(0,glide-dt)
+ const g=floating?1001:1820
  h+=delta+v*dt-g*dt*dt*.5;v-=g*dt;air+=dt
  if(h>425){v=min(v,0);h=425}
  // 估算与真实坡面相交的时间，决定是否还能完成下一圈
@@ -699,7 +840,7 @@ function flight(dt,delta){
  }
  let face=incline(X+speed*left)
  tilt+=(face-tilt)*min(1,dt*(left<.25?16:4))
- if(held&&air>.155&&ride!==4&&queued<=0){
+ if(held&&air>.155&&ride!==4&&ride!==BEETLE&&queued<=0){
  if(!spinRate&&left>.34){
  let count=min(3,max(1,Math.round(left/(ride===3?.39:ride===0?.42:.465))))
  spinRate=tau*count/max(.34,left-.022)
@@ -716,12 +857,13 @@ function flight(dt,delta){
  }
  if(h>0)return
  let n=Math.round(rot/tau),error=Math.abs(tilt-rot+n*tau-incline(X))
- if(error>1.28){if(ride>=0&&error<2.35){ride=-1;timeLeft=0;inv=.72;tell('坐骑缓冲了落地冲击')}else crash(false)}
+ if(error>1.28){if(ride>=0&&error<2.35){setRide(-1);inv=.72;tell('坐骑缓冲了落地冲击')}else crash(false)}
  else if(n){
  flips+=n;chain++;peak=max(peak,chain);raiseSpeed();sprayFX('gold',X,0,17)
  boost=.52+.24*n+min(.45,chain*.09);speed+=76;burst=.38
  tell((n===1?'漂亮落地':n+' 圈空翻')+(chain>1?'  ·  '+chain+' 连击':'  ·  加速！'));tone(810)
  }else chain=0
+ if(ride===FOX&&error<=1.28&&air>.12&&foxReady<=0){foxDash=.45;foxReady=.8;burst=.35}
  rot=h=v=air=spinAge=spinRate=0;tilt=incline(X);landPulse=.19
  if(queued>0&&stun<=0)jump()
 }
@@ -731,10 +873,13 @@ function tick(dt){
  if(opening>0){opening-=dt;if(opening<=0){tell('轻点起跳 · 按住空翻 · 松开收身');tone(410);if(queued>0)jump()}return}
  gameTime+=dt;shield-=dt;rushTime-=dt;fx=fx.filter(f=>gameTime-f.born<f.life);inv-=dt;ttl-=dt;stun-=dt;timeLeft-=dt;burst-=dt;boost-=dt;queued-=dt
  landPulse-=dt;shake-=dt;windTimer-=dt
- if(timeLeft<=0&&ride>=0){ride=-1;if(h>0){v=min(v,0);air=0}}
+ if(timeLeft<=0&&ride>=0){setRide(-1);if(h>0){v=min(v,0);air=0}}
  let cruise=min(892,560+X/126),slope=incline(X)
  descent(dt,slope)
- let target=cruise*(1+tuning.gearStep*(gear-1))+fire*36+(ride===0?126:0)+(boost>0?175:0)+(h===0?Math.sin(slope)*170:0)
+ foxReady-=dt;foxDash-=dt
+ sprint=ride===CHEETAH&&h===0?min(1.5,sprint+dt):0
+ let target=cruise*(ride===TURTLE?.95:1)*(1+tuning.gearStep*(gear-1))+fire*36+(ride===0?126:0)+(boost>0?175:0)+(h===0?Math.sin(slope)*170:0)
+ target+=sprint*120+(foxDash>0?150:0)
  speed+=((stun>0?165:target)-speed)*dt*(stun>0?5:h>0?1.75:3.6)
  let old=X;X+=speed*dt
  flight(dt,ground(X)-ground(old))
@@ -749,15 +894,18 @@ function tick(dt){
  night=(1-Math.cos(X/3700))*.5
  if(X>=goal){tell(goal/10+' 米  ·  '+(night>.5?'星夜古城':'日落沙海'));goal+=5000;tone(610)}
  for(let o of objects){
- if(o.m!=null){o.pace=speed*(o.waiting?.96:o.ratio);o.x+=dt*o.pace}
+ if(o.m!=null){o.pace=speed*o.ratio;o.x+=dt*o.pace}
  let dx=o.x-X
  if(o.coin){
  let dy=o.y-h-40
- if(Math.hypot(dx,dy)<tuning.attractRadius||Math.abs(dx)<29&&Math.abs(dy)<50)pickup(o)
+ if(Math.hypot(dx,dy)<(ride===SNAKE?135:tuning.attractRadius)||Math.abs(dx)<29&&Math.abs(dy)<50)pickup(o)
  }
- if(o.m!=null&&((dx<38&&dx>-55)||o.waiting)){
- if((h>0||rot>0)&&ride!==5&&ride!==2){o.waiting=true;continue}
- raiseSpeed();ride=o.m;timeLeft=ride===5?3.6:2.96;used|=1<<ride;rot=0;o.done=true;speed+=40;burst=.35;tell(mounts[ride].join(' · '));tone(520)}
+ if(o.m!=null&&!o.skipped){
+  if(hint&&dx>38&&dx<340){hint=false;tell('贴地骑乘 · 跳跃跳过')}
+  if(dx>=38||dx<=-55)continue
+  // 首次接触即确定选择。跳过的伙伴继续奔跑，落地后不会再吸附。
+  if(h!==0||rot!==0||stun>0){o.skipped=true;continue}
+  raiseSpeed();setRide(o.m);used|=1<<ride;rot=0;o.done=true;speed+=40;burst=.35;tell(mounts[ride].join(' · '));tone(520)}
  if(o.rock&&Math.abs(dx)<36&&h<40&&h>-28&&inv<=0){
  contact(o)
  }}
@@ -920,7 +1068,7 @@ function draw(){
  else{
  oval(px,py,44*k,'#7d2d3866',null,0,5*k)
  if(h<8)spray(px,py,k,30)
- if(boost>0||ride===0)for(let i=0;i<18;i++){
+ if(boost>0||ride===0||foxDash>0||sprint>1)for(let i=0;i<18;i++){
  let a=wrap(t*2.3+i*.137,1)
  oval(px-k*(90+a*200),py-h*k-k*(5+i*29%98),k*(12+32*a),'#fffadb9c',null,0,1.4)}
  let lift=ride===2||ride===5?15:0
@@ -932,7 +1080,7 @@ function draw(){
  c.translate(0,-pivot);c.rotate(-rot);c.translate(0,pivot)
  if(ride>=0){
  beast(ride,true,angle)
- let seat=[-34,-88+models[1].bob,-32,-36,-52,models[5].grid[12][6][1]][ride]
+ let seat=[-34,-88+models[1].bob,-32,-36,-52,models[5].grid[12][6][1],-44,-41,-52,-45,-32,-48][ride]
  c.translate(ride===4?15:-6,seat)
  }
  if(inv>0&&sin(t*32)<0)c.globalAlpha=.55
@@ -955,23 +1103,23 @@ function draw(){
  let w=min(W*.52,248),y=H*.902
  label(mounts[ride].join(' · '),W/2,y,min(20,W/20))
  c.fillStyle='#58253799';c.fillRect((W-w)/2,y+16,w,5)
- c.fillStyle='#fff4a4';c.fillRect((W-w)/2,y+16,w*max(0,timeLeft)/(ride===5?3.6:2.96),5)
+ c.fillStyle='#fff4a4';c.fillRect((W-w)/2,y+16,w*max(0,timeLeft)/duration(ride),5)
  }
 }
 // 菜单、图鉴、工坊与统一输入。
 function dialog(m){
  mode=m;release();hud();$('closet').hidden=m!=='gear';$('panel').hidden=false;$('grid').hidden=m!=='book'
  $('title').textContent={book:'坐骑图鉴',paused:'已暂停',over:recordRun?'刷新纪录！':'沙尘暴追上了你'}[m]
- $('desc').textContent=m==='gear'?'':m==='book'?'追上自动骑乘。轻点跳跃，按住连续空翻，松开收身。集齐一串金币获得两秒护盾。空翻、换乘、下陡坡可提速。坐骑能挡一次撞击。':m==='paused'?'空格或轻点跳跃，按住连续空翻，松开收身。摔倒后连点起身。':Math.floor(X/10)+' 米 · '+score()+' 分 · '+rushes+' 次狂飙 · 最高 ×'+peakGear+' · '+coins+' 金币 · '+flips+' 圈空翻 · 最高 '+peak+' 连击 · 骑乘 '+used.toString(2).replaceAll('0','').length+'/6 · 累计 '+wallet+' 金币'
+ $('desc').textContent=m==='gear'?'':m==='book'?'贴地追上骑乘，跳跃跳过。轻点跳跃，按住连续空翻，松开收身。集齐一串金币获得两秒护盾。空翻、换乘、下陡坡可提速。巨龟挡两次，其余挡一次。':m==='paused'?'空格或轻点跳跃，按住连续空翻，松开收身。摔倒后连点起身。':Math.floor(X/10)+' 米 · '+score()+' 分 · '+rushes+' 次狂飙 · 最高 ×'+peakGear+' · '+coins+' 金币 · '+flips+' 圈空翻 · 最高 '+peak+' 连击 · 骑乘 '+used.toString(2).replaceAll('0','').length+'/'+mounts.length+' · 累计 '+wallet+' 金币'
  $('go').textContent=m==='paused'?'继续冒险':m==='over'?'再来一局':'开始冒险'
 }
 const cards=[]
 function paintCard(i){
  const ctx=c
  c=cards[i].getContext('2d');c.clearRect(0,0,320,190);c.lineJoin=c.lineCap='round'
- at([194,137,184,158,211,160][i],[133,178,152,159,107,126][i],[1.54,1.32,.84,1.55,1.01,1.58][i]);beast(i);end();c=ctx
+ if(i>=6)at(166,148,1.52);else at([194,137,184,158,211,160][i],[133,178,152,159,107,126][i],[1.54,1.32,.84,1.55,1.01,1.58][i]);beast(i);end();c=ctx
 }
-for(let i=0;i<6;i++){
+for(let i=0;i<mounts.length;i++){
  let el=document.createElement('div');el.innerHTML='<canvas width="320" height="190"></canvas>'+mounts[i][0]+'<small>'+mounts[i][1]+'</small>';$('grid').append(el)
  cards.push(el.firstChild);paintCard(i)
 }

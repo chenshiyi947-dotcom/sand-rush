@@ -151,7 +151,7 @@ function draw(){
  else{
  oval(px,py,44*k,'#7d2d3866',null,0,5*k)
  if(h<8)spray(px,py,k,30)
- if(boost>0||ride===0)for(let i=0;i<18;i++){
+ if(boost>0||ride===0||foxDash>0||sprint>1)for(let i=0;i<18;i++){
  let a=wrap(t*2.3+i*.137,1)
  oval(px-k*(90+a*200),py-h*k-k*(5+i*29%98),k*(12+32*a),'#fffadb9c',null,0,1.4)}
  let lift=ride===2||ride===5?15:0
@@ -163,7 +163,7 @@ function draw(){
  c.translate(0,-pivot);c.rotate(-rot);c.translate(0,pivot)
  if(ride>=0){
  beast(ride,true,angle)
- let seat=[-34,-88+models[1].bob,-32,-36,-52,models[5].grid[12][6][1]][ride]
+ let seat=[-34,-88+models[1].bob,-32,-36,-52,models[5].grid[12][6][1],-44,-41,-52,-45,-32,-48][ride]
  c.translate(ride===4?15:-6,seat)
  }
  if(inv>0&&sin(t*32)<0)c.globalAlpha=.55
@@ -186,6 +186,6 @@ function draw(){
  let w=min(W*.52,248),y=H*.902
  label(mounts[ride].join(' · '),W/2,y,min(20,W/20))
  c.fillStyle='#58253799';c.fillRect((W-w)/2,y+16,w,5)
- c.fillStyle='#fff4a4';c.fillRect((W-w)/2,y+16,w*max(0,timeLeft)/(ride===5?3.6:2.96),5)
+ c.fillStyle='#fff4a4';c.fillRect((W-w)/2,y+16,w*max(0,timeLeft)/duration(ride),5)
  }
 }

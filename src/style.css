@@ -15,7 +15,7 @@ svg{width:24px;height:24px;fill:currentColor}
 article{background:#fff2cd;color:#572c28;border:5px solid #74382b;border-radius:28px;width:min(94%,615px);text-align:center;padding:14px;max-height:96dvh;overflow:auto;touch-action:pan-y}
 article *{touch-action:pan-y}
 h2,p{margin:8px auto}p{font-size:16px;line-height:1.6}
-#grid{display:grid;grid-template-columns:repeat(3,1fr);gap:7px;margin:12px 0}
+#grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px;margin:12px 0}
 #grid div{background:#ffdf97;border-radius:15px;font-size:15px;padding:4px}
 #grid canvas{width:100%;height:clamp(45px,12vh,102px);object-fit:contain}
 small{display:block;font-size:13px}

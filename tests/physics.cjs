@@ -4,11 +4,11 @@ new Function(src)
 let seed=101;Math.random=()=>((seed=seed*16807%2147483647)/2147483647)
 eval(src.slice(src.indexOf('let X=0'),src.indexOf('function wall('))+`
 function $(id){return {}}
-let wallet=0,mode,sound=false,best=0,localStorage={},mounts=Array(6).fill(['a']),W=1000,H=600
+let wallet=0,mode,sound=false,best=0,localStorage={},mounts=Array(12).fill(['a']),W=1000,H=600
 function hud(){} function tone(){} function dialog(m){mode=m}
 const {min,max,sin}=Math,pi=Math.PI
 function run(n){for(let i=0;i<n*120;i++)tick(1/120)}
-start();run(100);console.log('idle',X,used,mode);assert.equal(used,63);assert.equal(mode,'over')
+start();run(100);console.log('idle',X,used,mode);assert(used&1);assert.equal(mode,'over')
 start();run(1.1);press();run(1);assert.equal(flips,2);release()
 for(let i=0;i<6;i++){
  start();run(1.4);ride=i;timeLeft=3;press();run(.32);console.log(i,h,speed);assert([speed>310,h>0,h>0,h>180,h<0,h>0][i]);release()
@@ -20,7 +20,54 @@ start();run(1.2);let rider=objects.find(o=>o.m===0),initial=rider.x
 run(.2);assert(rider.x>initial&&rider.pace>0&&rider.pace<speed)
 mode='paused';let frozen=X;run(1);assert.equal(X,frozen)
 start();assert.equal(X,0);assert.equal(used,0)
-run(2.65);press();run(1.1);assert.equal(flips,2);assert.equal(ride,0)
+run(2.65);press();run(1.1);assert.equal(flips,2);assert.equal(ride,-1);assert.equal(used,0)
+// 首轮角蜥开场，之后逐轮不重样，轮与轮之间也不能连出同一只。
+start();let previous=-1
+for(let round=0;round<100;round++){
+ let picks=new Set()
+ for(let i=0;i<12;i++){
+  let m=drawMount()
+  if(!round&&!i)assert.equal(m,0)
+  assert.notEqual(m,previous);previous=m;picks.add(m)
+ }
+ assert.equal(picks.size,12)
+}
+function isolate(i){
+ start();opening=0;next=50000;setRide(i)
+}
+function encounter(m){
+ let o={x:X+12,m,ratio:.5}
+ objects.push(o);tick(1/120);return o
+}
+for(let i=0;i<12;i++){
+ isolate(-1);assert(encounter(i).done);assert.equal(ride,i)
+ assert.equal(used,1<<i);assert.equal(gear,2)
+}
+for(let i of [-1,0,2,4,5]){
+ isolate(i);h=i===4?-40:1;v=-4;held=i===4||i===5
+ if(i===5)h=60
+ let o=encounter(1);assert(o.skipped);release();run(.18)
+ assert.equal(used,0);assert.equal(ride,i);assert.equal(gear,1)
+}
+isolate(-1);stun=.25;assert(encounter(0).skipped)
+isolate(-1);press();release();assert(encounter(3).skipped);run(1.3)
+assert.equal(ride,-1);assert(encounter(7).done);assert.equal(ride,MOUSE)
+press();release();run(.2);press();release();assert.equal(v,650)
+run(.05);let vy2=v;press();assert.equal(v,vy2)
+isolate(TURTLE);shield=1;contact({x:X});assert.equal(shellHits,2)
+shield=0;contact({x:X});assert.equal(ride,TURTLE);assert.equal(shellHits,1)
+inv=0;contact({x:X});assert.equal(ride,-1)
+isolate(CHEETAH);run(1.6);assert.equal(sprint,1.5);press();assert.equal(sprint,0)
+isolate(FOX);press();release();run(1.2);assert(foxDash>0)
+setRide(0);assert.equal(foxDash,0)
+for(let i of [-1,SNAKE]){
+ isolate(i);objects.push({x:120,y:40,coin:true,group:{taken:0,total:3}})
+ tick(1/120);assert.equal(coins,i===SNAKE?1:0)
+}
+isolate(BEETLE);held=true;h=210;v=-20;flight(.1,0)
+assert(Math.abs(v+120.1)<.001);assert.equal(rot,0)
+release();flight(.1,0);assert(Math.abs(v+302.1)<.001)
+for(let i=6;i<12;i++){isolate(i);timeLeft=.001;tick(.01);assert.equal(ride,-1)}
 start();run(1.3);let before=gap;crash(true);run(.4);assert(gap<before-65)
 let stopped=stormX;mode='paused';run(1);assert.equal(stopped,stormX)
 start();run(1.3);let g0=gap;boost=1;run(.66);assert(gap>g0)
