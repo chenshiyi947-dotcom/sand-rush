@@ -1,26 +1,90 @@
 name: Game CI
+
 on:
   push:
     branches: [main]
+    paths-ignore:
+      - '**.md'
+      - 'LICENSE'
   pull_request:
+    branches: [main]
+    paths-ignore:
+      - '**.md'
+      - 'LICENSE'
   workflow_dispatch:
+
+concurrency:
+  group: ci-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.ref != 'refs/heads/main' }}
+
 permissions:
   contents: read
 
 jobs:
-  test:
+  validate:
+    name: Syntax & Standalone Build Check
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
-      - uses: actions/checkout@v4
+      - name: Checkout repository
+        uses: actions/checkout@v4
         with:
           persist-credentials: false
-      - uses: actions/setup-node@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
         with:
           node-version: '24'
-      - name: Check standalone build
+
+      - name: Check script and test syntax
+        run: |
+          node --check scripts/build.mjs
+          node --check tests/physics.cjs
+          node --check tests/session.cjs
+
+      - name: Verify standalone index.html build
         run: node scripts/build.mjs --check
-      - name: Test game physics
+
+      - name: Upload standalone game artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: sand-rush-standalone
+          path: index.html
+          retention-days: 7
+          if-no-files-found: error
+
+  test:
+    name: Regression Tests (Node ${{ matrix.node-version }})
+    needs: validate
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    strategy:
+      fail-fast: false
+      matrix:
+        node-version: ['22', '24']
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+
+      - name: Setup Node.js ${{ matrix.node-version }}
+        uses: actions/setup-node@v4
+        with:
+          node-version: ${{ matrix.node-version }}
+
+      - name: Run physics regression tests
         run: node tests/physics.cjs
-      - name: Test game sessions
+
+      - name: Run session simulation tests
         run: node tests/session.cjs
+
+      - name: Write job summary
+        if: always()
+        run: |
+          {
+            echo "### Sand Rush CI (Node ${{ matrix.node-version }})"
+            echo "- **Build check**: passed"
+            echo "- **Physics & Session tests**: ${{ job.status }}"
+            echo "- **Commit**: \`${{ github.sha }}\`"
+          } >> "$GITHUB_STEP_SUMMARY"

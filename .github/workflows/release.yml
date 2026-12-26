@@ -1,0 +1,60 @@
+name: Release
+
+on:
+  push:
+    tags:
+      - 'v*.*.*'
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: 'Release tag (e.g. v1.0.0)'
+        required: true
+        type: string
+
+concurrency:
+  group: release-${{ github.ref }}
+  cancel-in-progress: false
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    name: Verify & Publish Standalone Release
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+
+      - name: Verify build and run tests
+        run: |
+          node scripts/build.mjs --check
+          node tests/physics.cjs
+          node tests/session.cjs
+
+      - name: Package release assets
+        env:
+          RELEASE_TAG: ${{ inputs.tag || github.ref_name }}
+        run: |
+          mkdir -p release
+          cp index.html "release/sand-rush-${RELEASE_TAG}.html"
+          zip -j "release/sand-rush-${RELEASE_TAG}.zip" index.html README.md LICENSE
+
+      - name: Create GitHub Release
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          RELEASE_TAG: ${{ inputs.tag || github.ref_name }}
+        run: |
+          gh release create "$RELEASE_TAG" \
+            "release/sand-rush-${RELEASE_TAG}.html" \
+            "release/sand-rush-${RELEASE_TAG}.zip" \
+            --title "Sand Rush ${RELEASE_TAG}" \
+            --generate-notes
