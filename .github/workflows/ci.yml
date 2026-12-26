@@ -39,6 +39,7 @@ jobs:
       - name: Check script and test syntax
         run: |
           node --check scripts/build.mjs
+          node --check scripts/release-notes.mjs
           node --check tests/physics.cjs
           node --check tests/session.cjs
 

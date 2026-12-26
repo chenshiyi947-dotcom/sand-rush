@@ -12,6 +12,12 @@
 - **电脑**　按空格起跳，摔倒后连点加快起身，按 P 暂停或继续。
 - **离线**　下载并解压 ZIP，双击根目录的 [index.html](index.html)。也可以单独复制这个文件。运行游戏无需安装 Node.js。
 
+<!-- RELEASE_SECTION_START -->
+## 最新版本
+
+- 推送 `v*` 标签（如 `v2.1.0`）后，GitHub Actions 将自动打包发布 Release 并同步更新此处的版本与变更说明。
+<!-- RELEASE_SECTION_END -->
+
 ## 修改游戏
 
 需要 Node.js 24，无需安装依赖或配置密钥。在仓库根目录运行以下命令。
