@@ -43,13 +43,47 @@ article{background:#f3dfbe;color:#452c39;border:2px solid #bd8859;border-radius:
 @media(max-aspect-ratio:9/10){#actions{top:73%;left:50%}}
 @media(max-width:680px){#status{font-size:12px;padding:7px 8px}nav button{width:35px;height:35px}#record{font-size:14px}#book,#gear{font-size:14px;padding:8px 10px}}
 @media(max-height:480px){#play{padding:6px 2em;font-size:19px;margin-bottom:12px}#book,#gear{font-size:13px;padding:6px 10px}}
+
+#heroes{border-radius:7px;padding:9px 14px;font-size:16px;background:#205657}
+#portrait{display:grid;grid-template-columns:50% 1fr;border-radius:14px;align-items:center;text-align:left;overflow:hidden;color:#fff2d6;background:radial-gradient(circle at 26% 43%,#ffdd97 0 16%,transparent 16.4%),linear-gradient(154deg,transparent 58%,#773f4a77 58%),linear-gradient(110deg,#e49b62,#a55d53 40%,#442942 61%)}
+#actor{width:100%;height:auto}
+#bio{padding:12px 10px}
+#rank{color:#ffdc95;font-size:11px;letter-spacing:2px}
+#who{display:block;font-size:clamp(18px,4vw,26px);margin:3px 0 7px}
+#talent{color:#ffda87;font-size:15px}
+#rule{font-size:14px;margin:3px 0;font-weight:500}
+#picks{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;margin:14px 0 6px}
+#picks button{border-radius:8px;border-width:4px 0 0;padding:8px 0;font-size:15px;background:#fff1d8;color:#462d3a}
+#picks .picked{background:#392d41;color:#ffe1a1;outline:2px solid #ae744b}
+#picks small{font-size:11px;margin-top:4px}
+#progress{font-size:14px;margin:12px 0}
+#go:disabled{opacity:.6;cursor:default}
+@media(max-width:700px),(max-height:480px){
+ #actions #heroes,#actions #book,#actions #gear{font-size:13px;padding:8px}
+ #picks{gap:4px}
+ #picks button{font-size:clamp(11px,3vw,14px)}
+ #rule{font-size:13px}
+}
+@media(max-height:480px){
+ article:has(#roster:not([hidden])){padding:7px}
+ article:has(#roster:not([hidden])) h2{display:none}
+ #actor{max-height:135px;object-fit:contain}
+ #bio{padding:4px}
+ #picks{margin-top:6px}
+ #progress{margin:5px}
+}
+@media(max-width:720px) and (min-aspect-ratio:9/10){#actions{left:34%}}
 </style>
 <canvas id="scene" aria-label="滑沙大冒险游戏画面"></canvas>
 <div id="record"><svg viewBox="0 0 24 24"><path d="M5 2h14v2h4q0 9-6 9l-4 3v3h5v3H6v-3h5v-3l-4-3Q1 13 1 4h4zm0 4H3q0 4 3 5zm14 0-1 5q3-1 3-5z"/></svg><span id="best"></span></div>
 <div id="status" hidden></div>
 <nav><button id="audio" aria-label="切换音效"></button><button id="pause" hidden aria-label="暂停">Ⅱ</button></nav>
-<div id="actions"><button id="play">▶ 开始冒险</button><button id="book">坐骑图鉴</button> <button id="gear">滑板工坊</button></div>
-<section id="panel" hidden><article><h2 id="title"></h2><p id="desc"></p><div id="closet" hidden></div><div id="grid"></div><button id="home">主菜单</button> <button id="go">继续</button></article></section>
+<div id="actions"><button id="play">▶ 开始冒险</button><button id="heroes">选择角色</button> <button id="book">坐骑图鉴</button> <button id="gear">滑板工坊</button></div>
+<section id="panel" hidden><article><h2 id="title"></h2><p id="desc"></p><div id="roster" hidden>
+<div id="portrait"><canvas id="actor" width="520" height="370" aria-label="角色动作预览"></canvas>
+<div id="bio" aria-live="polite"><small id="rank"></small><strong id="who"></strong><b id="talent"></b><p id="rule"></p></div></div>
+<div id="picks"></div><p id="progress"></p></div>
+<div id="closet" hidden></div><div id="grid"></div><button id="home">主菜单</button> <button id="go">继续</button></article></section>
 <script>
 'use strict';
 const $=id=>document.getElementById(id),screenCanvas=$('scene'),pi=Math.PI,{sin,cos,min,max}=Math
@@ -173,7 +207,7 @@ function updateTravelerAnim(m,dt){
  p.x=a.x+11*(p.x-a.x)/d;p.y=a.y+11*(p.y-a.y)/d
  }
 }
-function scarf(){
+function scarf(color=boards[chosen][2]){
  const points=traveler.links
  function edge(side){
  const a=new Path2D()
@@ -191,7 +225,7 @@ function scarf(){
  ribbon.quadraticCurveTo(a.x,a.y+6,(a.x+b.x)/2,(a.y+b.y)/2+6)
  }
  ribbon.lineTo(1,6);ribbon.closePath()
- paint(ribbon,boards[chosen][2],ink,1)
+ paint(ribbon,color,ink,1)
  c.save();c.clip(ribbon)
  for(let j of [3,10]){
  let b=points[j];at(b.x,b.y,1,.24)
@@ -202,7 +236,97 @@ function scarf(){
  let tip=points[12]
  for(let i=-2;i<=2;i++)line('M'+tip.x+' '+(tip.y+2*i)+'q-6 '+(i+3*sin(t*10))+' -13 '+i,brass,.9)
 }
-function girl(board=true,tuck=0,active=false){
+// 新旅人与原主角共用滑板、围巾约束和身体的收身角度。
+const costumes=[
+ null,
+ ['#244252','#4bbfba','#fb6a4c','#854630','#432238'],
+ ['#713347','#b25339','#fdb75a','#443342','#231f35'],
+ ['#962f5e','#e96a8c','#ffcd62','#ffb071','#a33e4e'],
+ ['#423369','#8566c0','#6ae6db','#f4e8ff','#9390d0']
+]
+function chibi(id,tuck){
+ const [coat,trim,accent,hair,shade]=costumes[id],m=traveler
+ const bob=m.breath+17*tuck
+ for(let side of [-1,1]){
+  const x=side*19
+  segment([-6,-43+bob],[x+8,-26+bob*.3],10,8,coat)
+  segment([x+8,-26+bob*.3],[x,-10],8,6,shade)
+  at(x,-10)
+  path('M-8 -9L7 -8L8 -3Q20 0 16 5H-9Z',coat,ink,2)
+  line('M-7 -6L7 -5M-7 3H15',brass,2);end()
+ }
+ at(-5,-45+bob,1,m.lean*.6+tuck*.32)
+ at(-6,-32,1,.11*sin(t*5))
+ if(id===1)scarf(accent)
+ else{
+  surface('M0 0Q-41 -2 -75 26L-52 23L-64 33Q-29 38 2 22Z',grad(0,36,trim,coat),'linen')
+  line('M-52 30Q-28 30 -7 19',brass,2)
+  if(id===3){
+   line('M-5 38Q-64 64 -74 28Q-77 13 -66 14',ink,12)
+   line('M-5 38Q-64 64 -74 28Q-77 13 -66 14',hair,8)
+  }
+ }
+ end()
+ for(let side of [-1,1]){
+  at(0,-21,1,side*(tuck*.78+.08*sin(t*4)))
+  segment([0,0],[side*37,6],11,8,trim)
+  oval(side*42,5,8,coat,ink,2)
+  segment([side*29,4],[side*36,5],10,10,id===2?metal(-9,9):accent)
+  end()
+ }
+ surface('M-16 -32Q-14 -6 -25 8Q-4 19 23 9L15 -30Z',grad(-27,15,trim,coat),'linen')
+ line('M-20 5Q0 14 20 6M-16 -9L16 -12',brass,3)
+ lens(1,-9,1.35,-.6,accent)
+ oval(0,-29,25,accent,ink,2,9)
+ at(3,-63,1,-m.lean*.7)
+ if(id===1){
+  at(-25,-22,1,m.tail)
+  surface('M4 4C-23 -41 -50 9 -78 -5Q-65 14 -43 10L-56 17Q-38 22 -22 9L-4 16Z',grad(-23,20,hair,shade),'fur')
+  line('M-5 1L-12 13',accent,7);end()
+ }
+ if(id===4)for(let side of [-1,1]){
+  at(side*30,1,1,side*.28+.09*sin(t*4))
+  path('M-10 0Q-17 34 4 64Q16 35 9 0Z',grad(0,60,hair,shade),ink,2)
+  sunmark(4,55,9,4,accent);end()
+ }
+ oval(0,-3,42,id===2?trim:shade,ink,2.6,40)
+ oval(5,3,35,grad(-16,34,'#ffcca1','#fff0cd','#f7bb97'),ink,1.7,31)
+ for(let x of [-9,24]){
+  oval(x,16,7,'#ff978678',null,0,3.5)
+  if(sin(t*2.4)>.985)line('M'+(x-6)+' 7q6 5 12 0',ink,2.8)
+  else{
+   oval(x,6,7,ink,null,0,11)
+   oval(x,9,5,trim,null,0,6)
+   oval(x+1,5,3.6,ink);oval(x-2,1,2.8,'white');oval(x+3,11,1.4,ivory)
+   line('M'+(x-8)+' -4q8 -4 15 2',ink,2.5)
+  }
+ }
+ line('M4 20Q9 24 14 19',ink,1.8)
+ surface('M-36 16Q-51 -33 -9 -42Q31 -50 42 -10Q18 -10 10 -23L15 -8L-3 -19L-6 -9L-18 -15Q-29 -9 -24 19Z',grad(-40,10,hair,shade),'fur')
+ if(id===1){
+  line('M-39 -13Q0 -40 38 -24',brass,8)
+  for(let x of [-10,20]){
+   oval(x,-29,15,grad(-42,-18,'#bde5d1','#337e8a',coat),brass,4,12)
+   line('M'+(x-8)+' -29l8 -6',ivory,2)
+  }
+ }else if(id===2){
+  surface('M-35 29Q-70 -21 -24 -44L0 -58Q58 -48 42 12Q30 -25 7 -24Q-32 -21 -35 29Z',grad(-52,22,trim,coat),'linen')
+  line('M-35 17Q-24 -43 29 -19',brass,4)
+  sunmark(0,-38,13,6,accent);lens(0,-38,1.4,0,jade)
+ }else if(id===3){
+  for(let side of [-1,1]){
+   at(side*28,-30,1,side*.31)
+   path('M-15 6L0 -30L15 6',hair,ink,2.5)
+   path('M-8 2L0 -18L8 2',trim,null);end()
+  }
+  oval(-32,-10,10,metal(-20,0),ink,2);sunmark(-32,-10,7,4,wine)
+ }else{
+  path('M-41 -12L-44 -39L-20 -26L0 -57L21 -27L44 -39L38 -14L0 -23Z',metal(-54,-17),ink,2)
+  path('M0 -49L9 -33L0 -19L-9 -33Z',accent,coat,2);sunmark(0,-35,7,4,'white')
+ }
+ end();end()
+}
+function girl(board=true,tuck=0,active=false,id=hero){
  const m=traveler,hip=[-10+7*tuck,-60+23*tuck]
  if(board){
  surface('M-79 -14Q-65 -3 -39 -4L45 -7Q70 -9 82 -24Q81 -7 55 -3L-40 4Q-68 5 -79 -14Z','#342738','metal')
@@ -210,6 +334,7 @@ function girl(board=true,tuck=0,active=false){
  line('M-46 -3L48 -7',boards[chosen][1],2)
  for(let j=-3;j<4;j++)sunmark(j*9,-3-j*.36,2,4,brass)
  }
+ if(id)return chibi(id,tuck)
  for(let side of [1,-1]){
  let knee=[side*24+12+tuck*9,-37+tuck*10],foot=[side*23-2,-11]
  segment(hip,knee,12,8,side>0?'#413851':'#302d44')
@@ -713,7 +838,15 @@ function drawMount(){
  }
  return lastMount=deck.pop()
 }
+// 角色技能只在开局重置，换乘不影响技能状态。
+let hero=0,quickUsed,skillText,skillTime
+const extraCoins=()=>hero===3?Math.floor(coins/10):0
+const shieldDuration=()=>hero===4?2.6:2
+function flashSkill(text){
+ skillText=text;skillTime=1.15
+}
 function start(){
+ quickUsed=false;skillTime=0;skillText=''
  deck=[];lastMount=-1;hint=true;setRide(-1)
  gear=peakGear=1;shield=rushes=bonus=groups=notes=dive=fire=afterglow=slopeTime=rushTime=0;coinTime=-4;fx=[]
  X=h=v=rot=idx=hits=coins=flips=inv=ttl=stun=used=air=boost=burst=spinAge=queued=gameTime=chain=0
@@ -742,12 +875,17 @@ function mint(x,kind,count,span){
 function pickup(o){
  if(o.done)return
  o.done=true;coins++
+ if(hero===3&&coins%10===0){
+  bonus+=10;flashSkill('拾光 · 额外金币 +1')
+ }
  notes=gameTime-coinTime>.49?0:min(11,notes+1);coinTime=gameTime
  let hz=586*2**(notes/12)
  tone(hz,.106);tone(hz*2,.042)
  sprayFX('coin',o.x,o.y,9,'+10')
  if(++o.group.taken===o.group.total){
- raiseSpeed();rushes++;shield=2;rushTime=1.36;bonus+=150;burst=.4
+ raiseSpeed();rushes++;shield=shieldDuration()
+ if(hero===4)flashSkill('星幕 · 护盾 +0.6 秒')
+ rushTime=1.36;bonus+=150;burst=.4
  tone(1568,.35);sprayFX('gold',X,h+36,25,'+150')
  }}
 function spawn(){
@@ -820,6 +958,7 @@ function press(){
 function release(){held=false}
 function crash(long){
  gear=max(1,gear-3);dive=fire=0;stun=long?(X<12500?.44:.69):.42;inv=1.06;setRide(-1);chain=boost=rot=0;speed*=long?.4:.58
+ if(hero===2&&!quickUsed){quickUsed=true;stun*=.4;flashSkill('迅起 · 恢复时间 −60%')}
  shake=.23;tell('连点起身！');tone(96,.23)
 }
 function flight(dt,delta){
@@ -857,10 +996,11 @@ function flight(dt,delta){
  }
  if(h>0)return
  let n=Math.round(rot/tau),error=Math.abs(tilt-rot+n*tau-incline(X))
- if(error>1.28){if(ride>=0&&error<2.35){setRide(-1);inv=.72;tell('坐骑缓冲了落地冲击')}else crash(false)}
+ if(error>1.28){chain=0;if(ride>=0&&error<2.35){setRide(-1);inv=.72;tell('坐骑缓冲了落地冲击')}else crash(false)}
  else if(n){
  flips+=n;chain++;peak=max(peak,chain);raiseSpeed();sprayFX('gold',X,0,17)
  boost=.52+.24*n+min(.45,chain*.09);speed+=76;burst=.38
+ if(hero===1&&chain%2===0){boost+=.5;flashSkill('乘风 · 加速 +0.5 秒')}
  tell((n===1?'漂亮落地':n+' 圈空翻')+(chain>1?'  ·  '+chain+' 连击':'  ·  加速！'));tone(810)
  }else chain=0
  if(ride===FOX&&error<=1.28&&air>.12&&foxReady<=0){foxDash=.45;foxReady=.8;burst=.35}
@@ -871,7 +1011,7 @@ function tick(dt){
  if(mode!=='run')return
  spawn()
  if(opening>0){opening-=dt;if(opening<=0){tell('轻点起跳 · 按住空翻 · 松开收身');tone(410);if(queued>0)jump()}return}
- gameTime+=dt;shield-=dt;rushTime-=dt;fx=fx.filter(f=>gameTime-f.born<f.life);inv-=dt;ttl-=dt;stun-=dt;timeLeft-=dt;burst-=dt;boost-=dt;queued-=dt
+ skillTime-=dt;gameTime+=dt;shield-=dt;rushTime-=dt;fx=fx.filter(f=>gameTime-f.born<f.life);inv-=dt;ttl-=dt;stun-=dt;timeLeft-=dt;burst-=dt;boost-=dt;queued-=dt
  landPulse-=dt;shake-=dt;windTimer-=dt
  if(timeLeft<=0&&ride>=0){setRide(-1);if(h>0){v=min(v,0);air=0}}
  let cruise=min(892,560+X/126),slope=incline(X)
@@ -910,7 +1050,7 @@ function tick(dt){
  contact(o)
  }}
  if(gap<=-tuning.stormCore){
- recordRun=Math.floor(X/10)>best;best=max(best,Math.floor(X/10));wallet+=coins
+ recordRun=Math.floor(X/10)>best;best=max(best,Math.floor(X/10));wallet+=coins+extraCoins()
  try{localStorage.sandRushBest=best;localStorage.sandGold=wallet}catch{}
  dialog('over')
  }
@@ -996,7 +1136,7 @@ function aura(px,y,k){
  let g=c.createRadialGradient(0,0,25,0,0,r)
  g.addColorStop(0,'#ffd58400');g.addColorStop(.84,'#f2c14e29');g.addColorStop(1,'#f2c14eab')
  oval(0,0,r,g,'#ffe7ae',1.5)
- let arc=new Path2D();arc.arc(0,0,r+6,-pi/2,-pi/2+pi*shield)
+ let arc=new Path2D();arc.arc(0,0,r+6,-pi/2,-pi/2+2*pi*shield/shieldDuration())
  paint(arc,null,gold,4)
  for(let i=0;i<5;i++)sunmark(r*cos(t*3+i*tau/5),r*sin(t*3+i*tau/5),6,4,cream)
  end()
@@ -1029,10 +1169,11 @@ function instruments(){
  sunmark(-125,0,14,8,ivory);sunmark(125,0,14,8,ivory);end()
  }else if(stun>0||gap<145)label(stun>0?'连点起身！':'风墙逼近 · 空翻加速',W/2,yy,min(24,W/19),cream,wine,5)
  else if(ttl>0)label(msg,W/2,yy,min(21,W/19),cream,ink,3)
+ if(skillTime>0)label(skillText,W/2,yy+(rushTime>0?59:31),min(17,W/23),'#ffe49b',ink,4)
 }
 // 场景、实体、风墙、界面依次合成。
 function draw(){
- if(['menu','book','gear'].includes(mode)){menu();return}
+ if(['menu','book','gear','heroes'].includes(mode)){menu();return}
  sky(X)
  if(night>.01){
  c.save();c.globalAlpha=night*.76;c.fillStyle=grad(0,H,'#252338','#393758','#633854');c.fillRect(0,0,W,H)
@@ -1107,11 +1248,60 @@ function draw(){
  }
 }
 // 菜单、图鉴、工坊与统一输入。
+const heroes=[
+ ['流沙旅人',0,'自在','经典操作，无额外加成。','#a44d38'],
+ ['逐风少女',0,'乘风','连续两次空翻落地，加速延长 0.5 秒。','#13958c'],
+ ['沙海守卫',40,'迅起','每局第一次摔倒，起身时间缩短 60%。','#c37232'],
+ ['拾光猫姬',90,'拾光','每拾取 10 枚金币，结算多得 1 枚，并额外加 10 分。','#c65278'],
+ ['星幕祭司',150,'星幕','集齐一串金币时，护盾由 2 秒延长至 2.6 秒。','#7764ba']
+]
+let preview=0
+try{
+ const saved=Number(localStorage.sandHero)
+ if(Number.isInteger(saved)&&heroes[saved]&&wallet>=heroes[saved][1])hero=saved
+}catch{}
 function dialog(m){
+ $('roster').hidden=m!=='heroes'
+ $('go').disabled=false
  mode=m;release();hud();$('closet').hidden=m!=='gear';$('panel').hidden=false;$('grid').hidden=m!=='book'
- $('title').textContent={book:'坐骑图鉴',paused:'已暂停',over:recordRun?'刷新纪录！':'沙尘暴追上了你'}[m]
- $('desc').textContent=m==='gear'?'':m==='book'?'贴地追上骑乘，跳跃跳过。轻点跳跃，按住连续空翻，松开收身。集齐一串金币获得两秒护盾。空翻、换乘、下陡坡可提速。巨龟挡两次，其余挡一次。':m==='paused'?'空格或轻点跳跃，按住连续空翻，松开收身。摔倒后连点起身。':Math.floor(X/10)+' 米 · '+score()+' 分 · '+rushes+' 次狂飙 · 最高 ×'+peakGear+' · '+coins+' 金币 · '+flips+' 圈空翻 · 最高 '+peak+' 连击 · 骑乘 '+used.toString(2).replaceAll('0','').length+'/'+mounts.length+' · 累计 '+wallet+' 金币'
+ $('title').textContent={heroes:'选择角色',book:'坐骑图鉴',paused:'已暂停',over:recordRun?'刷新纪录！':'沙尘暴追上了你'}[m]
+ $('desc').textContent=m==='gear'||m==='heroes'?'':m==='book'?'贴地追上骑乘，跳跃跳过。轻点跳跃，按住连续空翻，松开收身。集齐一串金币获得护盾。空翻、换乘、下陡坡可提速。巨龟挡两次，其余挡一次。':m==='paused'?'空格或轻点跳跃，按住连续空翻，松开收身。摔倒后连点起身。':Math.floor(X/10)+' 米 · '+score()+' 分 · '+rushes+' 次狂飙 · 最高 ×'+peakGear+' · '+coins+' 金币'+(hero===3?'（另奖 '+extraCoins()+' 枚）':'')+' · '+flips+' 圈空翻 · 最高 '+peak+' 连击 · 骑乘 '+used.toString(2).replaceAll('0','').length+'/'+mounts.length+' · 累计 '+wallet+' 金币'
  $('go').textContent=m==='paused'?'继续冒险':m==='over'?'再来一局':'开始冒险'
+}
+const choices=heroes.map(([name,cost,skill,rule,color],i)=>{
+ const b=document.createElement('button')
+ b.style.borderTopColor=color
+ b.onclick=()=>selectHero(i)
+ $('picks').append(b)
+ return b
+})
+function selectHero(i){
+ preview=i
+ const [name,cost,skill,rule]=heroes[i],locked=wallet<cost
+ $('who').textContent=name
+ $('rank').textContent='旅 人  /  0'+(i+1)
+ $('talent').textContent=skill
+ $('rule').textContent=rule
+ $('progress').textContent='累计 '+wallet+' 金币 · '+(locked?'还差 '+(cost-wallet)+' 枚解锁':'达标自动解锁，不扣金币')
+ choices.forEach((b,k)=>{
+  b.className=k===i?'picked':''
+  b.ariaPressed=String(k===i)
+  b.innerHTML=heroes[k][0]+'<small>'+(k===hero?'已选用':wallet<heroes[k][1]?heroes[k][1]+' 金币':'可选')+'</small>'
+ })
+ $('go').disabled=locked
+ $('go').textContent=locked?'尚未解锁':'选用并开始'
+}
+$('heroes').onclick=()=>{
+ dialog('heroes');selectHero(hero)
+}
+function paintHero(){
+ const ctx=c
+ c=$('actor').getContext('2d');c.clearRect(0,0,520,370)
+ c.lineJoin=c.lineCap='round'
+ at(280,323,1.83,-.035+.025*sin(t*3))
+ oval(0,3,77,'#39243955',null,0,7)
+ girl(true,.14+.13*sin(t*3),false,preview)
+ end();c=ctx
 }
 const cards=[]
 function paintCard(i){
@@ -1136,12 +1326,33 @@ $('gear').onclick=()=>{
 }
 function resume(){mode='run';$('panel').hidden=true;hud()}
 $('play').onclick=start;$('book').onclick=()=>dialog('book');$('pause').onclick=()=>dialog('paused')
-$('go').onclick=()=>mode==='paused'?resume():start()
+$('go').onclick=()=>{
+ if(mode==='heroes'){
+  if(wallet<heroes[preview][1])return
+  hero=preview
+  try{localStorage.sandHero=hero}catch{}
+ }
+ mode==='paused'?resume():start()
+}
 $('home').onclick=()=>{mode='menu';X=0;$('panel').hidden=true;hud()}
 screenCanvas.onpointerdown=e=>{e.preventDefault();press()}
 onpointerup=onpointercancel=release
 screenCanvas.oncontextmenu=e=>e.preventDefault()
 onkeydown=e=>{
+ if(mode==='heroes'){
+  if(e.code==='Escape')$('home').click()
+  else if(['ArrowLeft','ArrowRight'].includes(e.code)){
+   selectHero((preview+(e.code==='ArrowLeft'?-1:1)+heroes.length)%heroes.length)
+   choices[preview].focus?.()
+  }else if(e.code==='Space'||e.code==='Enter'){
+   if(e.target===$('home'))return
+   if(choices.includes(e.target)&&e.target!==choices[preview])return
+   if(!e.repeat)$('go').click()
+  }else return
+  e.preventDefault();return
+ }
+ if(mode==='menu'&&e.code==='KeyC'){$('heroes').click();return}
+ if(mode==='menu'&&e.code==='Space'&&e.target?.tagName==='BUTTON')return
  if(e.repeat){if(e.code==='Space'||e.code==='ArrowUp')e.preventDefault();return}
  if(['KeyP','Escape'].includes(e.code)){if(mode==='run')dialog('paused');else if(mode==='paused')resume();else $('home').click()}
  if(['Space','ArrowUp'].includes(e.code)){e.preventDefault();if(mode==='run')press();else if(mode==='paused')resume();else start()}
@@ -1153,11 +1364,12 @@ let lastCard=0,last=0,lastWind=0,clean=false
 function frame(ms){
  let dt=min(.1,(ms-last)/1000);last=ms
  if(mode!=='paused'&&mode!=='over')t+=dt
- while(dt>0){let d=min(dt,1/120);tick(d);if(mode==='run'||mode==='menu')updateTravelerAnim(traveler,d);dt-=d}
+ while(dt>0){let d=min(dt,1/120);tick(d);if(mode==='run'||mode==='menu'||mode==='heroes')updateTravelerAnim(traveler,d);dt-=d}
  if(ms-lastWind>90){wind();lastWind=ms}
  if(!clean||mode==='run'||mode==='menu')draw()
+ if(mode==='heroes'&&ms-lastCard>32){lastCard=ms;paintHero()}
  if(mode==='book'&&ms-lastCard>55){lastCard=ms;cards.forEach((card,i)=>paintCard(i))}
- clean=mode==='paused'||mode==='over'||mode==='book'||mode==='gear'
+ clean=mode==='paused'||mode==='over'||mode==='book'||mode==='gear'||mode==='heroes'
  requestAnimationFrame(frame)
 }
 hud();requestAnimationFrame(frame)

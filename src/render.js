@@ -79,7 +79,7 @@ function aura(px,y,k){
  let g=c.createRadialGradient(0,0,25,0,0,r)
  g.addColorStop(0,'#ffd58400');g.addColorStop(.84,'#f2c14e29');g.addColorStop(1,'#f2c14eab')
  oval(0,0,r,g,'#ffe7ae',1.5)
- let arc=new Path2D();arc.arc(0,0,r+6,-pi/2,-pi/2+pi*shield)
+ let arc=new Path2D();arc.arc(0,0,r+6,-pi/2,-pi/2+2*pi*shield/shieldDuration())
  paint(arc,null,gold,4)
  for(let i=0;i<5;i++)sunmark(r*cos(t*3+i*tau/5),r*sin(t*3+i*tau/5),6,4,cream)
  end()
@@ -112,10 +112,11 @@ function instruments(){
  sunmark(-125,0,14,8,ivory);sunmark(125,0,14,8,ivory);end()
  }else if(stun>0||gap<145)label(stun>0?'连点起身！':'风墙逼近 · 空翻加速',W/2,yy,min(24,W/19),cream,wine,5)
  else if(ttl>0)label(msg,W/2,yy,min(21,W/19),cream,ink,3)
+ if(skillTime>0)label(skillText,W/2,yy+(rushTime>0?59:31),min(17,W/23),'#ffe49b',ink,4)
 }
 // 场景、实体、风墙、界面依次合成。
 function draw(){
- if(['menu','book','gear'].includes(mode)){menu();return}
+ if(['menu','book','gear','heroes'].includes(mode)){menu();return}
  sky(X)
  if(night>.01){
  c.save();c.globalAlpha=night*.76;c.fillStyle=grad(0,H,'#252338','#393758','#633854');c.fillRect(0,0,W,H)

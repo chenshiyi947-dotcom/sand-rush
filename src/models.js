@@ -67,7 +67,7 @@ function updateTravelerAnim(m,dt){
  p.x=a.x+11*(p.x-a.x)/d;p.y=a.y+11*(p.y-a.y)/d
  }
 }
-function scarf(){
+function scarf(color=boards[chosen][2]){
  const points=traveler.links
  function edge(side){
  const a=new Path2D()
@@ -85,7 +85,7 @@ function scarf(){
  ribbon.quadraticCurveTo(a.x,a.y+6,(a.x+b.x)/2,(a.y+b.y)/2+6)
  }
  ribbon.lineTo(1,6);ribbon.closePath()
- paint(ribbon,boards[chosen][2],ink,1)
+ paint(ribbon,color,ink,1)
  c.save();c.clip(ribbon)
  for(let j of [3,10]){
  let b=points[j];at(b.x,b.y,1,.24)
@@ -96,7 +96,97 @@ function scarf(){
  let tip=points[12]
  for(let i=-2;i<=2;i++)line('M'+tip.x+' '+(tip.y+2*i)+'q-6 '+(i+3*sin(t*10))+' -13 '+i,brass,.9)
 }
-function girl(board=true,tuck=0,active=false){
+// 新旅人与原主角共用滑板、围巾约束和身体的收身角度。
+const costumes=[
+ null,
+ ['#244252','#4bbfba','#fb6a4c','#854630','#432238'],
+ ['#713347','#b25339','#fdb75a','#443342','#231f35'],
+ ['#962f5e','#e96a8c','#ffcd62','#ffb071','#a33e4e'],
+ ['#423369','#8566c0','#6ae6db','#f4e8ff','#9390d0']
+]
+function chibi(id,tuck){
+ const [coat,trim,accent,hair,shade]=costumes[id],m=traveler
+ const bob=m.breath+17*tuck
+ for(let side of [-1,1]){
+  const x=side*19
+  segment([-6,-43+bob],[x+8,-26+bob*.3],10,8,coat)
+  segment([x+8,-26+bob*.3],[x,-10],8,6,shade)
+  at(x,-10)
+  path('M-8 -9L7 -8L8 -3Q20 0 16 5H-9Z',coat,ink,2)
+  line('M-7 -6L7 -5M-7 3H15',brass,2);end()
+ }
+ at(-5,-45+bob,1,m.lean*.6+tuck*.32)
+ at(-6,-32,1,.11*sin(t*5))
+ if(id===1)scarf(accent)
+ else{
+  surface('M0 0Q-41 -2 -75 26L-52 23L-64 33Q-29 38 2 22Z',grad(0,36,trim,coat),'linen')
+  line('M-52 30Q-28 30 -7 19',brass,2)
+  if(id===3){
+   line('M-5 38Q-64 64 -74 28Q-77 13 -66 14',ink,12)
+   line('M-5 38Q-64 64 -74 28Q-77 13 -66 14',hair,8)
+  }
+ }
+ end()
+ for(let side of [-1,1]){
+  at(0,-21,1,side*(tuck*.78+.08*sin(t*4)))
+  segment([0,0],[side*37,6],11,8,trim)
+  oval(side*42,5,8,coat,ink,2)
+  segment([side*29,4],[side*36,5],10,10,id===2?metal(-9,9):accent)
+  end()
+ }
+ surface('M-16 -32Q-14 -6 -25 8Q-4 19 23 9L15 -30Z',grad(-27,15,trim,coat),'linen')
+ line('M-20 5Q0 14 20 6M-16 -9L16 -12',brass,3)
+ lens(1,-9,1.35,-.6,accent)
+ oval(0,-29,25,accent,ink,2,9)
+ at(3,-63,1,-m.lean*.7)
+ if(id===1){
+  at(-25,-22,1,m.tail)
+  surface('M4 4C-23 -41 -50 9 -78 -5Q-65 14 -43 10L-56 17Q-38 22 -22 9L-4 16Z',grad(-23,20,hair,shade),'fur')
+  line('M-5 1L-12 13',accent,7);end()
+ }
+ if(id===4)for(let side of [-1,1]){
+  at(side*30,1,1,side*.28+.09*sin(t*4))
+  path('M-10 0Q-17 34 4 64Q16 35 9 0Z',grad(0,60,hair,shade),ink,2)
+  sunmark(4,55,9,4,accent);end()
+ }
+ oval(0,-3,42,id===2?trim:shade,ink,2.6,40)
+ oval(5,3,35,grad(-16,34,'#ffcca1','#fff0cd','#f7bb97'),ink,1.7,31)
+ for(let x of [-9,24]){
+  oval(x,16,7,'#ff978678',null,0,3.5)
+  if(sin(t*2.4)>.985)line('M'+(x-6)+' 7q6 5 12 0',ink,2.8)
+  else{
+   oval(x,6,7,ink,null,0,11)
+   oval(x,9,5,trim,null,0,6)
+   oval(x+1,5,3.6,ink);oval(x-2,1,2.8,'white');oval(x+3,11,1.4,ivory)
+   line('M'+(x-8)+' -4q8 -4 15 2',ink,2.5)
+  }
+ }
+ line('M4 20Q9 24 14 19',ink,1.8)
+ surface('M-36 16Q-51 -33 -9 -42Q31 -50 42 -10Q18 -10 10 -23L15 -8L-3 -19L-6 -9L-18 -15Q-29 -9 -24 19Z',grad(-40,10,hair,shade),'fur')
+ if(id===1){
+  line('M-39 -13Q0 -40 38 -24',brass,8)
+  for(let x of [-10,20]){
+   oval(x,-29,15,grad(-42,-18,'#bde5d1','#337e8a',coat),brass,4,12)
+   line('M'+(x-8)+' -29l8 -6',ivory,2)
+  }
+ }else if(id===2){
+  surface('M-35 29Q-70 -21 -24 -44L0 -58Q58 -48 42 12Q30 -25 7 -24Q-32 -21 -35 29Z',grad(-52,22,trim,coat),'linen')
+  line('M-35 17Q-24 -43 29 -19',brass,4)
+  sunmark(0,-38,13,6,accent);lens(0,-38,1.4,0,jade)
+ }else if(id===3){
+  for(let side of [-1,1]){
+   at(side*28,-30,1,side*.31)
+   path('M-15 6L0 -30L15 6',hair,ink,2.5)
+   path('M-8 2L0 -18L8 2',trim,null);end()
+  }
+  oval(-32,-10,10,metal(-20,0),ink,2);sunmark(-32,-10,7,4,wine)
+ }else{
+  path('M-41 -12L-44 -39L-20 -26L0 -57L21 -27L44 -39L38 -14L0 -23Z',metal(-54,-17),ink,2)
+  path('M0 -49L9 -33L0 -19L-9 -33Z',accent,coat,2);sunmark(0,-35,7,4,'white')
+ }
+ end();end()
+}
+function girl(board=true,tuck=0,active=false,id=hero){
  const m=traveler,hip=[-10+7*tuck,-60+23*tuck]
  if(board){
  surface('M-79 -14Q-65 -3 -39 -4L45 -7Q70 -9 82 -24Q81 -7 55 -3L-40 4Q-68 5 -79 -14Z','#342738','metal')
@@ -104,6 +194,7 @@ function girl(board=true,tuck=0,active=false){
  line('M-46 -3L48 -7',boards[chosen][1],2)
  for(let j=-3;j<4;j++)sunmark(j*9,-3-j*.36,2,4,brass)
  }
+ if(id)return chibi(id,tuck)
  for(let side of [1,-1]){
  let knee=[side*24+12+tuck*9,-37+tuck*10],foot=[side*23-2,-11]
  segment(hip,knee,12,8,side>0?'#413851':'#302d44')

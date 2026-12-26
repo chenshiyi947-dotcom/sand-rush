@@ -10,7 +10,17 @@ for(const [w,h] of [[390,844],[844,390],[1440,900]]){
  let sandbox=vm.createContext({document:{getElementById:id,createElement:element,addEventListener:noop},localStorage:{},Path2D:class{closePath(){}quadraticCurveTo(){}arc(){}bezierCurveTo(){}moveTo(){}lineTo(){}ellipse(){}},devicePixelRatio:2,requestAnimationFrame:f=>raf=f})
  const get=code=>vm.runInContext(code,sandbox)
  get('let seed=101;Math.random=()=>((seed=seed*16807%2147483647)/2147483647)');get(src);const advance=n=>{for(let i=0;i<n;i++)raf(time+=85)}
- advance(2);id('gear').click();advance(1);assert.equal(get('mode'),'gear')
+ advance(2);id('heroes').click();advance(1)
+ assert.equal(get('mode'),'heroes')
+ for(const [index,need] of [[2,40],[3,90],[4,150]]){
+  get('wallet='+(need-1)+';selectHero('+index+')');assert(id('go').disabled)
+  get('wallet='+need+';selectHero('+index+')');assert(!id('go').disabled)
+  id('go').click();assert.equal(get('wallet'),need);assert.equal(get('hero'),index)
+  assert.equal(get('localStorage.sandHero'),index)
+  id('home').click();id('heroes').click()
+ }
+ get('wallet=0;selectHero(0)');id('go').click();id('home').click()
+ id('gear').click();advance(1);assert.equal(get('mode'),'gear')
  id('home').click();id('book').click();advance(1);assert.equal(get('cards.length'),12);id('go').click();advance(18)
  id('scene').onpointerdown({preventDefault:noop});advance(13);sandbox.onpointerup()
  assert(get('flips')>=1)
