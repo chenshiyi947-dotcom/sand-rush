@@ -15,7 +15,20 @@
 <!-- RELEASE_SECTION_START -->
 ## 最新版本
 
-- 推送 `v*` 标签（如 `v2.1.0`）后，GitHub Actions 将自动打包发布 Release 并同步更新此处的版本与变更说明。
+- **当前版本**：[v0.1.0](https://github.com/chenshiyi947-dotcom/sand-rush/releases/tag/v0.1.0)（发布日期：2026-12-26）
+- **离线下载**：前往 [Releases 页面](https://github.com/chenshiyi947-dotcom/sand-rush/releases/tag/v0.1.0) 下载 `sand-rush-v0.1.0.html` 或 `sand-rush-v0.1.0.zip`
+- **变更对比**：[v0.1.0](https://github.com/chenshiyi947-dotcom/sand-rush/commits/v0.1.0)
+
+**本版主要更新：**
+- release: v0.1.0 changelog and README update (`f56a789`)
+- ci: auto-package release, summarize changes and sync README on tag push (`7ca7550`)
+- ci: standardize GitHub Actions CI matrix and release workflows (`99af0b9`)
+- feat: 支持开局选角，新增四名 Q 版角色、专属技能和累计金币解锁 (`2fafdfc`)
+- Update README.md (`4746390`)
+- Update README.md (`14e3c98`)
+- Update README.md (`165a74e`)
+- Create 东明大冒险 .txt (`903c0e3`)
+- ……共 17 项变更，详见 [完整发布说明](https://github.com/chenshiyi947-dotcom/sand-rush/releases/tag/v0.1.0)。
 <!-- RELEASE_SECTION_END -->
 
 ## 修改游戏
