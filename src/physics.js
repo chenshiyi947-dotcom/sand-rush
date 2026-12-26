@@ -30,7 +30,15 @@ function drawMount(){
  }
  return lastMount=deck.pop()
 }
+// 角色技能只在开局重置，换乘不影响技能状态。
+let hero=0,quickUsed,skillText,skillTime
+const extraCoins=()=>hero===3?Math.floor(coins/10):0
+const shieldDuration=()=>hero===4?2.6:2
+function flashSkill(text){
+ skillText=text;skillTime=1.15
+}
 function start(){
+ quickUsed=false;skillTime=0;skillText=''
  deck=[];lastMount=-1;hint=true;setRide(-1)
  gear=peakGear=1;shield=rushes=bonus=groups=notes=dive=fire=afterglow=slopeTime=rushTime=0;coinTime=-4;fx=[]
  X=h=v=rot=idx=hits=coins=flips=inv=ttl=stun=used=air=boost=burst=spinAge=queued=gameTime=chain=0
@@ -59,12 +67,17 @@ function mint(x,kind,count,span){
 function pickup(o){
  if(o.done)return
  o.done=true;coins++
+ if(hero===3&&coins%10===0){
+  bonus+=10;flashSkill('拾光 · 额外金币 +1')
+ }
  notes=gameTime-coinTime>.49?0:min(11,notes+1);coinTime=gameTime
  let hz=586*2**(notes/12)
  tone(hz,.106);tone(hz*2,.042)
  sprayFX('coin',o.x,o.y,9,'+10')
  if(++o.group.taken===o.group.total){
- raiseSpeed();rushes++;shield=2;rushTime=1.36;bonus+=150;burst=.4
+ raiseSpeed();rushes++;shield=shieldDuration()
+ if(hero===4)flashSkill('星幕 · 护盾 +0.6 秒')
+ rushTime=1.36;bonus+=150;burst=.4
  tone(1568,.35);sprayFX('gold',X,h+36,25,'+150')
  }}
 function spawn(){
@@ -137,6 +150,7 @@ function press(){
 function release(){held=false}
 function crash(long){
  gear=max(1,gear-3);dive=fire=0;stun=long?(X<12500?.44:.69):.42;inv=1.06;setRide(-1);chain=boost=rot=0;speed*=long?.4:.58
+ if(hero===2&&!quickUsed){quickUsed=true;stun*=.4;flashSkill('迅起 · 恢复时间 −60%')}
  shake=.23;tell('连点起身！');tone(96,.23)
 }
 function flight(dt,delta){
@@ -174,10 +188,11 @@ function flight(dt,delta){
  }
  if(h>0)return
  let n=Math.round(rot/tau),error=Math.abs(tilt-rot+n*tau-incline(X))
- if(error>1.28){if(ride>=0&&error<2.35){setRide(-1);inv=.72;tell('坐骑缓冲了落地冲击')}else crash(false)}
+ if(error>1.28){chain=0;if(ride>=0&&error<2.35){setRide(-1);inv=.72;tell('坐骑缓冲了落地冲击')}else crash(false)}
  else if(n){
  flips+=n;chain++;peak=max(peak,chain);raiseSpeed();sprayFX('gold',X,0,17)
  boost=.52+.24*n+min(.45,chain*.09);speed+=76;burst=.38
+ if(hero===1&&chain%2===0){boost+=.5;flashSkill('乘风 · 加速 +0.5 秒')}
  tell((n===1?'漂亮落地':n+' 圈空翻')+(chain>1?'  ·  '+chain+' 连击':'  ·  加速！'));tone(810)
  }else chain=0
  if(ride===FOX&&error<=1.28&&air>.12&&foxReady<=0){foxDash=.45;foxReady=.8;burst=.35}
@@ -188,7 +203,7 @@ function tick(dt){
  if(mode!=='run')return
  spawn()
  if(opening>0){opening-=dt;if(opening<=0){tell('轻点起跳 · 按住空翻 · 松开收身');tone(410);if(queued>0)jump()}return}
- gameTime+=dt;shield-=dt;rushTime-=dt;fx=fx.filter(f=>gameTime-f.born<f.life);inv-=dt;ttl-=dt;stun-=dt;timeLeft-=dt;burst-=dt;boost-=dt;queued-=dt
+ skillTime-=dt;gameTime+=dt;shield-=dt;rushTime-=dt;fx=fx.filter(f=>gameTime-f.born<f.life);inv-=dt;ttl-=dt;stun-=dt;timeLeft-=dt;burst-=dt;boost-=dt;queued-=dt
  landPulse-=dt;shake-=dt;windTimer-=dt
  if(timeLeft<=0&&ride>=0){setRide(-1);if(h>0){v=min(v,0);air=0}}
  let cruise=min(892,560+X/126),slope=incline(X)
@@ -227,7 +242,7 @@ function tick(dt){
  contact(o)
  }}
  if(gap<=-tuning.stormCore){
- recordRun=Math.floor(X/10)>best;best=max(best,Math.floor(X/10));wallet+=coins
+ recordRun=Math.floor(X/10)>best;best=max(best,Math.floor(X/10));wallet+=coins+extraCoins()
  try{localStorage.sandRushBest=best;localStorage.sandGold=wallet}catch{}
  dialog('over')
  }

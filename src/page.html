@@ -6,8 +6,12 @@
 <div id="record">{{trophy}}<span id="best"></span></div>
 <div id="status" hidden></div>
 <nav><button id="audio" aria-label="切换音效"></button><button id="pause" hidden aria-label="暂停">Ⅱ</button></nav>
-<div id="actions"><button id="play">▶ 开始冒险</button><button id="book">坐骑图鉴</button> <button id="gear">滑板工坊</button></div>
-<section id="panel" hidden><article><h2 id="title"></h2><p id="desc"></p><div id="closet" hidden></div><div id="grid"></div><button id="home">主菜单</button> <button id="go">继续</button></article></section>
+<div id="actions"><button id="play">▶ 开始冒险</button><button id="heroes">选择角色</button> <button id="book">坐骑图鉴</button> <button id="gear">滑板工坊</button></div>
+<section id="panel" hidden><article><h2 id="title"></h2><p id="desc"></p><div id="roster" hidden>
+<div id="portrait"><canvas id="actor" width="520" height="370" aria-label="角色动作预览"></canvas>
+<div id="bio" aria-live="polite"><small id="rank"></small><strong id="who"></strong><b id="talent"></b><p id="rule"></p></div></div>
+<div id="picks"></div><p id="progress"></p></div>
+<div id="closet" hidden></div><div id="grid"></div><button id="home">主菜单</button> <button id="go">继续</button></article></section>
 <script>
 {{scripts}}
 </script></html>

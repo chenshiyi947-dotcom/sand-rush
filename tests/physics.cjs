@@ -102,5 +102,25 @@ for(let j=0;j<50;j++)descent(1/120,.3)
 assert.equal(gear,prior+1)
 start();run(1.18);stormX=X+30;gap=-30;crash(true);press();press();run(.5)
 assert(mode==='run'&&gap>0)
+// 使用相同的动作对比各角色；技能状态不随换乘重置。
+function landFlip(){
+ h=.1;v=-200;rot=tau;tilt=incline(X);flight(1/120,0)
+}
+for(hero=0;hero<5;hero++){
+ isolate(-1);landFlip();assert.equal(skillTime,0)
+ setRide(0);landFlip();assert.equal(chain,2)
+ assert(Math.abs(boost-(.94+(hero===1?.5:0)))<1e-6)
+ isolate(-1);crash(true);assert(Math.abs(stun-(hero===2?.176:.44))<1e-6)
+ setRide(1);crash(true);assert.equal(stun,.44)
+ isolate(-1);assert(!quickUsed);let priorWallet=wallet
+ mint(100,'low',10,450)
+ for(let o of objects)pickup(o)
+ assert.equal(shield,hero===4?2.6:2)
+ assert.equal(bonus,hero===3?160:150)
+ stormX=300;run(.02);assert.equal(wallet-priorWallet,hero===3?11:10)
+ run(.2);assert.equal(wallet-priorWallet,hero===3?11:10)
+}
+hero=0;start();assert.equal(skillTime,0)
+console.log('Hero powers and settlement OK')
 console.log('Gameplay, collectible, storm, flame and recovery checks passed')
 `)
